@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import {
+  createMobileReportController,
   createMobileMultipartReportController,
   getMobileReportDetail,
   listMobileCategories,
@@ -30,7 +31,7 @@ router.post("/upload-foto", uploadMobileReportPhotoController);
 router.get("/riwayat", listMobileReportHistoryController);
 router.get("/", listMobileReports);
 router.post("/", (req, res, next) => {
-  if (!req.is("multipart/form-data")) return next();
+  if (!req.is("multipart/form-data")) return next("route");
   uploadLaporan.array("foto", 5)(req, res, (error) => {
     if (!error) return next();
     if (error instanceof multer.MulterError) {
@@ -45,6 +46,7 @@ router.post("/", (req, res, next) => {
     next(error);
   });
 }, createMobileMultipartReportController);
+router.post("/", createMobileReportController);
 router.get("/:id", getMobileReportDetail);
 
 export default router;

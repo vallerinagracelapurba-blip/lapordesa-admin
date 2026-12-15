@@ -206,6 +206,19 @@ export default function DetailLaporanPage() {
       : assetUrl(laporan.foto)
     : null;
 
+  const latitude = laporan?.latitude == null ? Number.NaN : Number(laporan.latitude);
+  const longitude = laporan?.longitude == null ? Number.NaN : Number(laporan.longitude);
+  const hasCoordinates =
+    Number.isFinite(latitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    Number.isFinite(longitude) &&
+    longitude >= -180 &&
+    longitude <= 180;
+  const mapsUrl = hasCoordinates
+    ? `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
+    : null;
+
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] font-[var(--font-poppins)] text-[#14294A]">
@@ -425,14 +438,40 @@ export default function DetailLaporanPage() {
                 </h3>
 
                 <div className="flex h-[145px] w-full items-center justify-center overflow-hidden rounded-[9px] border border-[#C9D0D8] bg-[#E2E8F0]">
-                  <p className="px-4 text-center text-[11px] text-[#64748B]">
-                    Peta belum tersedia untuk lokasi ini.
-                  </p>
+                  {hasCoordinates ? (
+                    <iframe
+                      title={`Peta lokasi laporan ${laporan.judul}`}
+                      src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                      className="h-full w-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  ) : (
+                    <p className="px-4 text-center text-[11px] text-[#64748B]">
+                      Koordinat belum tersedia untuk laporan ini.
+                    </p>
+                  )}
                 </div>
 
                 <p className="mt-2 break-words text-[11px] text-[#64748B]">
                   {laporan.alamat_lokasi || "Alamat tidak tersedia"}
                 </p>
+
+                {hasCoordinates ? (
+                  <>
+                    <p className="mt-1 break-all text-[10px] text-[#64748B]">
+                      Koordinat: {latitude}, {longitude}
+                    </p>
+                    <a
+                      href={mapsUrl!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex rounded-lg bg-[#B9E4D8] px-3 py-2 text-[11px] font-semibold text-[#087F60] hover:bg-[#A5DCCB]"
+                    >
+                      Buka di Google Maps
+                    </a>
+                  </>
+                ) : null}
               </div>
             </section>
           </div>

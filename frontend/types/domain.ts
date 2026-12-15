@@ -37,6 +37,8 @@ export type LaporanDetail = {
   nama_kategori?: string;
   deskripsi?: string;
   alamat_lokasi?: string;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   foto?: string | null;
   status: StatusLaporan;
   created_at?: string;
